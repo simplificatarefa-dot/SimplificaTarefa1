@@ -13,14 +13,33 @@ body {
   margin: 0;
   padding: 20px;
 }
+
 h1 {
   text-align: center;
   color: #17365d;
 }
+
 h2 {
   color: #17365d;
   font-size: 17px;
 }
+
+.busca {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 2px solid #17365d;
+  border-radius: 10px;
+  font-size: 16px;
+  margin: 15px 0;
+}
+
+.resultado {
+  color: #555;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
 .tarefa {
   display: block;
   background: white;
@@ -32,38 +51,141 @@ h2 {
   font-size: 18px;
   font-weight: bold;
   box-shadow: 0 2px 6px #bbb;
+  border: 2px solid transparent;
 }
+
 .tarefa small {
   display: block;
   margin-top: 8px;
   color: #555;
   font-weight: normal;
 }
+
+.tarefa.destaque {
+  border: 2px solid #e5a000;
+  background: #fff5d6;
+}
+
+.vazio {
+  display: none;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  color: #777;
+  text-align: center;
+}
+
 </style>
 </head>
 
 <body>
 
 <h1>Simplifica Tarefa</h1>
+
 <h2>Manual 150057 — Subtransmissão</h2>
 
+<input
+  type="search"
+  id="pesquisa"
+  class="busca"
+  placeholder="🔎 Digite o nome da tarefa..."
+  autocomplete="off"
+>
+
+<div id="resultado" class="resultado">
+  Todas as tarefas disponíveis
+</div>
+
+<div id="lista">
+
 <a class="tarefa"
-href="leitor.html?arquivo=150057%20Manual%20de%20Tarefas%20da%20Subtransmiss%C3%A3o%20MTS%20-%20Escalada%20e%20Resgate%20na%20Subtransmiss%C3%A3o.pdf&pagina=17">
+data-nome="Instalar Medidor"
+data-palavras="medidor medição instalação instalar equipamento">
 Instalar Medidor
 <small>Página 17</small>
 </a>
 
 <a class="tarefa"
-href="leitor.html?arquivo=150057%20Manual%20de%20Tarefas%20da%20Subtransmiss%C3%A3o%20MTS%20-%20Escalada%20e%20Resgate%20na%20Subtransmiss%C3%A3o.pdf&pagina=50">
+data-nome="Escalada com Linha de Vida Vertical"
+data-palavras="escalada linha vida vertical altura trabalho altura segurança">
 Escalada com Linha de Vida Vertical
 <small>Página 50</small>
 </a>
 
 <a class="tarefa"
-href="leitor.html?arquivo=150057%20Manual%20de%20Tarefas%20da%20Subtransmiss%C3%A3o%20MTS%20-%20Escalada%20e%20Resgate%20na%20Subtransmiss%C3%A3o.pdf&pagina=73">
+data-nome="Resgate em Altura Subtransmissão"
+data-palavras="resgate altura salvamento emergência subtransmissão escalada segurança">
 Resgate em Altura Subtransmissão
 <small>Página 73</small>
 </a>
+
+</div>
+
+<div id="vazio" class="vazio">
+Nenhuma tarefa encontrada.
+</div>
+
+<script>
+
+const pesquisa = document.getElementById("pesquisa");
+const tarefas = document.querySelectorAll(".tarefa");
+const resultado = document.getElementById("resultado");
+const vazio = document.getElementById("vazio");
+
+const manual =
+"150057%20Manual%20de%20Tarefas%20da%20Subtransmiss%C3%A3o%20MTS%20-%20Escalada%20e%20Resgate%20na%20Subtransmiss%C3%A3o.pdf";
+
+tarefas.forEach(tarefa => {
+  const pagina = tarefa.querySelector("small").textContent
+    .replace("Página ", "");
+
+  tarefa.href =
+    "leitor.html?arquivo=" + manual +
+    "&pagina=" + pagina;
+});
+
+function normalizar(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+pesquisa.addEventListener("input", function() {
+
+  const termo = normalizar(pesquisa.value.trim());
+  let encontrados = 0;
+
+  tarefas.forEach(tarefa => {
+
+    const nome = normalizar(tarefa.dataset.nome);
+    const palavras = normalizar(tarefa.dataset.palavras);
+
+    const corresponde =
+      termo === "" ||
+      nome.includes(termo) ||
+      palavras.includes(termo);
+
+    tarefa.style.display = corresponde ? "block" : "none";
+
+    tarefa.classList.toggle(
+      "destaque",
+      termo !== "" && corresponde
+    );
+
+    if (corresponde) encontrados++;
+
+  });
+
+  resultado.textContent = termo === ""
+    ? "Todas as tarefas disponíveis"
+    : encontrados + " tarefa(s) encontrada(s)";
+
+  vazio.style.display = encontrados === 0 ? "block" : "none";
+
+});
+
+</script>
 
 </body>
 </html>
