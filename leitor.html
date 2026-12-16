@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitor de Manual</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #e9edf3;
+}
+header {
+  background: #1969d2;
+  color: white;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 6px;
+  margin: 3px;
+}
+#pagina {
+  text-align: center;
+  padding: 12px;
+}
+#visualizador {
+  text-align: center;
+  padding: 10px;
+}
+canvas {
+  max-width: 100%;
+  height: auto;
+  background: white;
+  box-shadow: 0 2px 8px #888;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Simplifica Tarefa</strong>
+  <button onclick="history.back()">Voltar</button>
+</header>
+
+<div id="pagina">Carregando manual...</div>
+
+<div style="text-align:center">
+  <button onclick="mudar(-1)">Anterior</button>
+  <button onclick="mudar(1)">Próxima</button>
+</div>
+
+<div id="visualizador">
+  <canvas id="pdf"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const arquivo = params.get("arquivo");
+let numero = Number(params.get("pagina")) || 1;
+let pdf;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+async function iniciar() {
+  try {
+    if (!arquivo) throw new Error("PDF não informado.");
+
+    pdf = await pdfjsLib.getDocument(arquivo).promise;
+
+    numero = Math.max(1, Math.min(numero, pdf.numPages));
+    mostrar();
+  } catch (e) {
+    document.getElementById("pagina").textContent =
+      "Não foi possível abrir o PDF: " + e.message;
+  }
+}
+
+async function mostrar() {
+  const page = await pdf.getPage(numero);
+  const canvas = document.getElementById("pdf");
+  const context = canvas.getContext("2d");
+
+  const escala = Math.min(
+    2,
+    (window.innerWidth - 24) / page.getViewport({scale: 1}).width
+  );
+
+  const viewport = page.getViewport({scale: escala});
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+
+  await page.render({
+    canvasContext: context,
+    viewport: viewport
+  }).promise;
+
+  document.getElementById("pagina").textContent =
+    "Página " + numero + " de " + pdf.numPages;
+}
+
+function mudar(valor) {
+  if (!pdf) return;
+  const nova = numero + valor;
+  if (nova >= 1 && nova <= pdf.numPages) {
+    numero = nova;
+    mostrar();
+  }
+}
+
+iniciar();
+</script>
+
+</body>
+</html>
