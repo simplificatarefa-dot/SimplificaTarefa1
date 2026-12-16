@@ -4,63 +4,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simplifica Tarefa</title>
+<title>Leitor de Manuais</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial;
-  background: #e9edf3;
-}
-header {
-  background: #1969d2;
-  color: white;
-  padding: 15px;
-  display: flex;
-  justify-content: space-between;
-}
-button {
-  padding: 10px;
-  border: 0;
-  border-radius: 6px;
-}
-iframe {
-  width: 100%;
-  height: calc(100vh - 60px);
-  border: 0;
-}
+body { margin: 0; font-family: Arial; }
+#pdf-viewer { width: 100%; height: 100vh; border: 0; }
 </style>
 </head>
 <body>
 
-<header>
-  <strong>Simplifica Tarefa</strong>
-  <button onclick="history.back()">Voltar</button>
-</header>
-
-<iframe id="manual" allow="autoplay"></iframe>
+<iframe id="pdf-viewer"></iframe>
 
 <script>
 const params = new URLSearchParams(window.location.search);
 const arquivo = params.get("arquivo");
-const pagina = parseInt(params.get("pagina") || "1", 10);
+const pagina = params.get("pagina") || "1";
 
 if (arquivo) {
-  document.getElementById("manual").src =
-    "https://drive.google.com/file/d/" +
-    arquivo +
-    "/preview#page=" + pagina;
-} else {
-  document.getElementById("manual").src = "";
-  document.getElementById("pagina").textContent =
-    "Manual não informado.";
-}
-if (arquivo) {
-  document.getElementById("manual").src =
-    "https://drive.google.com/file/d/" +
+  document.getElementById("pdf-viewer").src =
+    "https://simplificatarefa-dot.github.io/SimplificaTarefa1/" +
     encodeURIComponent(arquivo) +
-    "/preview#page=" + pagina;
-} else {
-  document.body.innerHTML = "Manual não informado.";
+    "#page=" + pagina;
 }
 </script>
 
