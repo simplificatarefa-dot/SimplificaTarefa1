@@ -4,27 +4,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leitor de Manuais</title>
+<title>Simplifica Tarefa - Leitor</title>
+
 <style>
-body { margin: 0; font-family: Arial; }
-#pdf-viewer { width: 100%; height: 100vh; border: 0; }
+body {
+  margin: 0;
+  background: #444;
+  font-family: Arial, sans-serif;
+}
+#barra {
+  background: #222;
+  color: white;
+  padding: 12px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+}
+button {
+  padding: 8px 14px;
+  margin: 3px;
+}
+#pagina {
+  text-align: center;
+  color: white;
+  padding: 8px;
+}
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px auto;
+  background: white;
+}
 </style>
 </head>
+
 <body>
 
-<iframe id="pdf-viewer"></iframe>
+<div id="barra">
+  <button onclick="anterior()">Anterior</button>
+  <span id="pagina">Carregando...</span>
+  <button onclick="proxima()">Próxima</button>
+</div>
+
+<canvas id="pdf"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const arquivo = params.get("arquivo");
-const pagina = params.get("pagina") || "1";
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-if (arquivo) {
-  document.getElementById("pdf-viewer").src =
-    "https://simplificatarefa-dot.github.io/SimplificaTarefa1/" +
-    encodeURIComponent(arquivo) +
-    "#page=" + pagina;
+const parametros = new URLSearchParams(location.search);
+const arquivo = parametros.get("arquivo");
+let numeroPagina = Number(parametros.get("pagina")) || 1;
+let documento;
+
+async function carregar() {
+  if (!arquivo) {
+    document.getElementById("pagina").textContent =
+      "Manual não informado";
+    return;
+  }
+
+  try {
+    documento = await pdfjsLib.getDocument(arquivo).promise;
+
+    if (numeroPagina < 1 || numeroPagina > documento.numPages) {
+      numeroPagina = 1;
+    }
+
+    mostrarPagina();
+  } catch (erro) {
+    document.getElementById("pagina").textContent =
+      "Erro ao abrir o PDF";
+    console.error(erro);
+  }
 }
+
+async function mostrarPagina() {
+  const pagina = await documento.getPage(numeroPagina);
+  const escala = Math.min(
+    window.innerWidth / pagina.getViewport({scale: 1}).width,
+    2
+  );
+  const viewport = pagina.getViewport({scale: escala});
+  const canvas = document.getElementById("pdf");
+  const contexto = canvas.getContext("2d");
+
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+
+  await pagina.render({
+    canvasContext: contexto,
+    viewport: viewport
+  }).promise;
+
+  document.getElementById("pagina").textContent =
+    "Página " + numeroPagina + " de " + documento.numPages;
+}
+
+function anterior() {
+  if (documento && numeroPagina > 1) {
+    numeroPagina--;
+    mostrarPagina();
+  }
+}
+
+function proxima() {
+  if (documento && numeroPagina < documento.numPages) {
+    numeroPagina++;
+    mostrarPagina();
+  }
+}
+
+carregar();
 </script>
 
 </body>
