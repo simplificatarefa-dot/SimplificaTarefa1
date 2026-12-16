@@ -40,10 +40,20 @@ iframe {
 <iframe id="manual" allow="autoplay"></iframe>
 
 <script>
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(window.location.search);
 const arquivo = params.get("arquivo");
-const pagina = params.get("pagina") || "1";
+const pagina = parseInt(params.get("pagina") || "1", 10);
 
+if (arquivo) {
+  document.getElementById("manual").src =
+    "https://drive.google.com/file/d/" +
+    arquivo +
+    "/preview#page=" + pagina;
+} else {
+  document.getElementById("manual").src = "";
+  document.getElementById("pagina").textContent =
+    "Manual não informado.";
+}
 if (arquivo) {
   document.getElementById("manual").src =
     "https://drive.google.com/file/d/" +
