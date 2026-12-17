@@ -542,6 +542,40 @@ async function verificarAcesso() {
 
 verificarAcesso();
   
+async function abrirInscricao() {
+  const nome = prompt("Digite seu nome completo:");
+  if (!nome || !nome.trim()) return;
+
+  const matricula = prompt("Digite sua matrícula:");
+  if (!matricula || !matricula.trim()) return;
+
+  const telefone = prompt("Digite seu telefone com DDD:");
+  if (!telefone || !telefone.trim()) return;
+
+  const { error } = await window.supabaseClient
+    .from("solicitacoes")
+    .insert({
+      nome: nome.trim(),
+      matricula: matricula.trim(),
+      telefone: telefone.trim()
+    });
+
+  if (error) {
+    alert("Não foi possível enviar a solicitação. Tente novamente.");
+    return;
+  }
+
+  const mensagem =
+    `Olá! Solicito acesso ao Simplifica Tarefa.\n` +
+    `Nome: ${nome}\n` +
+    `Matrícula: ${matricula}\n` +
+    `Telefone: ${telefone}`;
+
+  window.location.href =
+    "https://wa.me/55984562874?text=" +
+    encodeURIComponent(mensagem);
+    }
+  
 </script>
 </body>
 </html>
