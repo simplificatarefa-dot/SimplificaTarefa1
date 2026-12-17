@@ -201,6 +201,30 @@ footer {
 </head>
 
 <body>
+  
+<div id="telaLogin" style="position:fixed;inset:0;z-index:9999;background:#071426;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#10243d;padding:28px;border-radius:16px;width:100%;max-width:360px;color:white;text-align:center;">
+    <h2>Simplifica Tarefa</h2>
+    <p>Acesse sua conta</p>
+
+    <input id="matricula" type="text" placeholder="Matrícula"
+      style="width:100%;padding:14px;margin:8px 0;border-radius:8px;box-sizing:border-box;">
+
+    <input id="senha" type="password" placeholder="Senha"
+      style="width:100%;padding:14px;margin:8px 0;border-radius:8px;box-sizing:border-box;">
+
+    <button onclick="entrarNoSistema()"
+      style="width:100%;padding:14px;margin-top:12px;background:#1684e8;color:white;border:0;border-radius:8px;font-weight:bold;">
+      Entrar
+    </button>
+
+    <button onclick="abrirInscricao()"
+      style="width:100%;padding:12px;margin-top:10px;background:transparent;color:white;border:1px solid #7da5d4;border-radius:8px;">
+      Inscrever-se
+    </button>
+  </div>
+</div>
+  
 
 <header>
   <div class="logo">⚡</div>
@@ -463,6 +487,61 @@ window.supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+async function entrarNoSistema() {
+  
+
+  
+  const matricula = document.getElementById("matricula").value.trim();
+  const senha = document.getElementById("senha").value;
+
+  const resposta = await fetch(
+    "https://bqvvqejnooycglmcssry.supabase.co/functions/v1/acesso-simplifica",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({ matricula, senha })
+    }
+  );
+
+  const resultado = await resposta.json();
+
+  if (!resposta.ok || !resultado.sucesso) {
+    alert(resultado.erro || "Não foi possível entrar.");
+    return;
+  }
+
+  const { error } = await window.supabaseClient.auth.setSession({
+    access_token: resultado.sessao.access_token,
+    refresh_token: resultado.sessao.refresh_token
+  });
+
+  if (error) {
+    alert("Erro ao iniciar sessão.");
+    return;
+  }
+
+  localStorage.setItem("tipoUsuario", resultado.usuario.tipo);
+
+  alert("Login realizado com sucesso!");
+  location.reload();
+  }
+  
+async function verificarAcesso() {
+  const { data } = await window.supabaseClient.auth.getSession();
+
+  if (data.session) {
+    document.getElementById("telaLogin").style.display = "none";
+  } else {
+    document.getElementById("telaLogin").style.display = "flex";
+  }
+}
+
+verificarAcesso();
+  
 </script>
 </body>
 </html>
