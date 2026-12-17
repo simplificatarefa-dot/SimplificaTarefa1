@@ -508,7 +508,47 @@ async function entrarNoSistema() {
   );
 
   const resultado = await resposta.json();
+if (resultado.cadastro_senha) {
+  const novaSenha = prompt(
+    "Sua matrícula foi aprovada! Crie sua primeira senha (mínimo 8 caracteres, com letras e números):"
+  );
 
+  if (!novaSenha) return;
+
+  const confirmarSenha = prompt("Digite novamente sua senha:");
+
+  if (novaSenha !== confirmarSenha) {
+    alert("As senhas não conferem.");
+    return;
+  }
+
+  const cadastro = await fetch(
+    "https://bqvvqejnooycglmcssry.supabase.co/functions/v1/definir-senha-inicial",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        matricula: matricula,
+        senha: novaSenha
+      })
+    }
+  );
+
+  const resultadoCadastro = await cadastro.json();
+
+  if (!cadastro.ok || !resultadoCadastro.sucesso) {
+    alert(resultadoCadastro.erro || "Erro ao cadastrar senha.");
+    return;
+  }
+
+  alert("Senha cadastrada! Agora você poderá entrar.");
+  document.getElementById("senha").value = novaSenha;
+  await entrarNoSistema();
+  return;
+  }
   if (!resposta.ok || !resultado.sucesso) {
     alert(resultado.erro || "Não foi possível entrar.");
     return;
