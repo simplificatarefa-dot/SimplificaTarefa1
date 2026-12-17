@@ -577,5 +577,80 @@ async function abrirInscricao() {
     }
   
 </script>
+
+<section id="painelAdmin" style="display:none;background:#10243d;color:white;padding:20px;margin:20px;border-radius:12px;">
+  <h2>Solicitações de acesso</h2>
+  <button onclick="carregarSolicitacoes()" style="padding:12px;border:0;border-radius:8px;">
+    Atualizar solicitações
+  </button>
+  <div id="listaSolicitacoes" style="margin-top:15px;">
+    Carregando...
+  </div>
+</section>
+
+<script>
+async function carregarSolicitacoes() {
+  const lista = document.getElementById("listaSolicitacoes");
+  lista.textContent = "Carregando solicitações...";
+
+  const { data, error } = await window.supabaseClient
+    .from("solicitacoes")
+    .select("*")
+    .eq("status", "Pendente")
+    .order("criada_em", { ascending: false });
+
+  if (error) {
+    lista.textContent = "Erro ao consultar solicitações.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.textContent = "Nenhuma solicitação pendente.";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  data.forEach(item => {
+    const cartao = document.createElement("div");
+    cartao.style.cssText =
+      "background:#183653;padding:14px;margin-top:12px;border-radius:8px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = item.nome;
+
+    const detalhes = document.createElement("p");
+    detalhes.textContent =
+      "Matrícula: " + item.matricula +
+      " | Telefone: " + item.telefone;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + item.status;
+
+    cartao.append(titulo, detalhes, status);
+    lista.appendChild(cartao);
+  });
+}
+
+async function mostrarPainelAdmin() {
+  const { data } = await window.supabaseClient.auth.getSession();
+
+  if (!data.session) return;
+
+  const { data: perfil } = await window.supabaseClient
+    .from("profiles")
+    .select("tipo, aprovado")
+    .eq("id", data.session.user.id)
+    .maybeSingle();
+
+  if (perfil && perfil.tipo === "admin" && perfil.aprovado) {
+    document.getElementById("painelAdmin").style.display = "block";
+    carregarSolicitacoes();
+  }
+}
+
+mostrarPainelAdmin();
+</script>
+
 </body>
 </html>
