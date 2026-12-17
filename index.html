@@ -7,185 +7,452 @@
 <title>Simplifica Tarefa</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
-  font-family: Arial, sans-serif;
-  background: #f1f3f5;
   margin: 0;
+  padding: 18px;
+  background: #102746;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.logo {
+  background: #245B9E;
+  padding: 13px;
+  border-radius: 13px;
+  font-size: 25px;
+}
+
+h1 { font-size: 23px; margin: 0; }
+.subtitulo { color: #A9C8EC; font-size: 11px; margin-top: 5px; }
+
+.painel {
+  background: #1B3C64;
   padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 22px;
 }
 
-h1 {
-  text-align: center;
-  color: #17365d;
+.painel small {
+  color: #A9C8EC;
+  font-weight: bold;
 }
 
-h2 {
-  color: #17365d;
-  font-size: 17px;
+.painel h2 {
+  font-size: 23px;
+  margin: 10px 0 15px;
 }
 
-.busca {
+#pesquisa {
   width: 100%;
-  box-sizing: border-box;
   padding: 16px;
-  border: 2px solid #17365d;
-  border-radius: 10px;
+  border: 0;
+  border-radius: 11px;
   font-size: 16px;
-  margin: 15px 0;
+  outline: none;
 }
 
-.resultado {
-  color: #555;
+h3 {
+  font-size: 17px;
+  margin: 25px 0 13px;
+}
+
+.categorias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.categoria {
+  border: 0;
+  background: #204B7B;
+  color: white;
+  padding: 16px 10px;
+  border-radius: 12px;
+  text-align: left;
   font-size: 14px;
-  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.categoria span {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 9px;
+}
+
+.categoria.ativa {
+  background: #397FC4;
+  outline: 2px solid #A9D3FF;
+}
+
+.barra {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+
+.filtro {
+  border: 1px solid #52769C;
+  background: #1B3C64;
+  color: white;
+  border-radius: 20px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
+.filtro.ativo {
+  background: #397FC4;
 }
 
 .tarefa {
-  display: block;
-  background: white;
-  padding: 20px;
-  margin-top: 15px;
+  background: #1B3C64;
+  border-radius: 13px;
+  padding: 16px;
+  margin-bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #31577E;
+}
+
+.icone {
+  background: #28598B;
   border-radius: 10px;
-  text-decoration: none;
-  color: #17365d;
-  font-size: 18px;
+  padding: 12px;
+  font-size: 22px;
+}
+
+.detalhes {
+  flex: 1;
+  min-width: 0;
+}
+
+.nome {
+  color: white;
   font-weight: bold;
-  box-shadow: 0 2px 6px #bbb;
-  border: 2px solid transparent;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.tarefa small {
+.info {
+  color: #A9C8EC;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.abrir {
   display: block;
-  margin-top: 8px;
-  color: #555;
-  font-weight: normal;
+  text-decoration: none;
+  color: white;
+  flex: 1;
 }
 
-.tarefa.destaque {
-  border: 2px solid #e5a000;
-  background: #fff5d6;
+.estrela {
+  background: transparent;
+  border: 0;
+  color: #A9C8EC;
+  font-size: 25px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.estrela.marcada { color: #FFD45B; }
+
+.manual {
+  background: #204B7B;
+  padding: 17px;
+  border-radius: 13px;
+  margin-bottom: 25px;
+}
+
+.manual a {
+  display: inline-block;
+  background: #397FC4;
+  color: white;
+  text-decoration: none;
+  padding: 11px 15px;
+  border-radius: 8px;
+  margin-top: 12px;
 }
 
 .vazio {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  color: #777;
+  color: #B7CDE5;
   text-align: center;
+  padding: 20px;
+  display: none;
 }
 
+footer {
+  text-align: center;
+  color: #8EACCE;
+  font-size: 11px;
+  padding: 25px 0 10px;
+}
 </style>
 </head>
 
 <body>
 
-<h1>Simplifica Tarefa</h1>
+<header>
+  <div class="logo">⚡</div>
+  <div>
+    <h1>SIMPLIFICA TAREFA</h1>
+    <div class="subtitulo">CENTRAL DE PROCEDIMENTOS TÉCNICOS</div>
+  </div>
+</header>
 
-<h2>Manual 150057 — Subtransmissão</h2>
-
-<input
-  type="search"
-  id="pesquisa"
-  class="busca"
+<section class="painel">
+  <small>BIBLIOTECA DE PROCEDIMENTOS</small>
+  <h2>O que você precisa fazer?</h2>
+  <input id="pesquisa" type="search"
   placeholder="🔎 Digite o nome da tarefa..."
-  autocomplete="off"
->
+  autocomplete="off">
+</section>
 
-<div id="resultado" class="resultado">
-  Todas as tarefas disponíveis
+<h3>Biblioteca de categorias</h3>
+
+<div class="categorias">
+  <button class="categoria ativa" data-cat="todas">
+    <span>📚</span> Todas as tarefas
+  </button>
+  <button class="categoria" data-cat="instalacao">
+    <span>⚡</span> Instalações
+  </button>
+  <button class="categoria" data-cat="escalada">
+    <span>🧗</span> Escalada
+  </button>
+  <button class="categoria" data-cat="resgate">
+    <span>🛟</span> Resgate
+  </button>
 </div>
 
-<div id="lista">
+<h3>Suas consultas</h3>
 
-<a class="tarefa"
-data-nome="Instalar Medidor"
-data-palavras="medidor medição instalação instalar equipamento">
-Instalar Medidor
-<small>Página 17</small>
-</a>
-
-<a class="tarefa"
-data-nome="Escalada com Linha de Vida Vertical"
-data-palavras="escalada linha vida vertical altura trabalho altura segurança">
-Escalada com Linha de Vida Vertical
-<small>Página 50</small>
-</a>
-
-<a class="tarefa"
-data-nome="Resgate em Altura Subtransmissão"
-data-palavras="resgate altura salvamento emergência subtransmissão escalada segurança">
-Resgate em Altura Subtransmissão
-<small>Página 73</small>
-</a>
-
+<div class="barra">
+  <button class="filtro ativo" id="todas">Todas</button>
+  <button class="filtro" id="favoritos">⭐ Favoritos</button>
+  <button class="filtro" id="historico">🕘 Recentes</button>
 </div>
 
+<div id="contador" class="info"></div>
+<div id="lista"></div>
 <div id="vazio" class="vazio">
-Nenhuma tarefa encontrada.
+  Nenhuma tarefa encontrada.
 </div>
+
+<h3>Biblioteca de manuais</h3>
+
+<div class="manual">
+  <div style="font-size:24px">📘</div>
+  <div class="nome">Manual 150057</div>
+  <div class="info">
+    Manual de Tarefas da Subtransmissão MTS —
+    Escalada e Resgate na Subtransmissão
+  </div>
+  <a id="abrirManual" href="#">Abrir manual completo</a>
+</div>
+
+<footer>
+  SIMPLIFICA TAREFA · CONSULTA DE PROCEDIMENTOS
+</footer>
 
 <script>
 
-const pesquisa = document.getElementById("pesquisa");
-const tarefas = document.querySelectorAll(".tarefa");
-const resultado = document.getElementById("resultado");
-const vazio = document.getElementById("vazio");
+const nomeArquivo =
+"150057 Manual de Tarefas da Subtransmissão MTS - Escalada e Resgate na Subtransmissão.pdf";
 
-const manual =
-"150057%20Manual%20de%20Tarefas%20da%20Subtransmiss%C3%A3o%20MTS%20-%20Escalada%20e%20Resgate%20na%20Subtransmiss%C3%A3o.pdf";
+const arquivo = encodeURIComponent(nomeArquivo);
 
-tarefas.forEach(tarefa => {
-  const pagina = tarefa.querySelector("small").textContent
-    .replace("Página ", "");
+const tarefas = [
+{
+ id: 1,
+ nome: "Instalar Medidor",
+ pagina: 17,
+ categoria: "instalacao",
+ icone: "⚡",
+ palavras: "medidor medição instalar instalação equipamento"
+},
+{
+ id: 2,
+ nome: "Escalada com Linha de Vida Vertical",
+ pagina: 50,
+ categoria: "escalada",
+ icone: "🧗",
+ palavras: "escalada linha vida vertical altura segurança"
+},
+{
+ id: 3,
+ nome: "Resgate em Altura Subtransmissão",
+ pagina: 73,
+ categoria: "resgate",
+ icone: "🛟",
+ palavras: "resgate altura salvamento emergência subtransmissão escalada"
+}
+];
 
-  tarefa.href =
-    "leitor.html?arquivo=" + manual +
-    "&pagina=" + pagina;
-});
-
-function normalizar(texto) {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+function ler(chave) {
+ try {
+  return JSON.parse(localStorage.getItem(chave)) || [];
+ } catch(e) {
+  return [];
+ }
 }
 
-pesquisa.addEventListener("input", function() {
+let favoritos = ler("simplifica_favoritos");
+let recentes = ler("simplifica_recentes");
+let categoriaAtual = "todas";
+let modoAtual = "todas";
 
-  const termo = normalizar(pesquisa.value.trim());
-  let encontrados = 0;
+const lista = document.getElementById("lista");
+const pesquisa = document.getElementById("pesquisa");
+const contador = document.getElementById("contador");
+const vazio = document.getElementById("vazio");
 
-  tarefas.forEach(tarefa => {
+function abrirLink(pagina) {
+ return "leitor.html?arquivo=" + arquivo + "&pagina=" + pagina;
+}
 
-    const nome = normalizar(tarefa.dataset.nome);
-    const palavras = normalizar(tarefa.dataset.palavras);
+function salvarHistorico(id) {
+ recentes = [id, ...recentes.filter(x => x !== id)].slice(0, 10);
+ localStorage.setItem("simplifica_recentes", JSON.stringify(recentes));
+}
 
-    const corresponde =
-      termo === "" ||
-      nome.includes(termo) ||
-      palavras.includes(termo);
+function alternarFavorito(id) {
+ if (favoritos.includes(id)) {
+  favoritos = favoritos.filter(x => x !== id);
+ } else {
+  favoritos.push(id);
+ }
+ localStorage.setItem("simplifica_favoritos", JSON.stringify(favoritos));
+ renderizar();
+}
 
-    tarefa.style.display = corresponde ? "block" : "none";
+function normalizar(texto) {
+ return texto.toLowerCase()
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g, "");
+}
 
-    tarefa.classList.toggle(
-      "destaque",
-      termo !== "" && corresponde
-    );
+function renderizar() {
+ const termo = normalizar(pesquisa.value.trim());
 
-    if (corresponde) encontrados++;
+ let encontrados = tarefas.filter(t => {
+  const texto = normalizar(t.nome + " " + t.palavras);
+  const buscaOk = !termo || texto.includes(termo);
+  const categoriaOk = categoriaAtual === "todas" || t.categoria === categoriaAtual;
+  const modoOk =
+   modoAtual === "todas" ||
+   (modoAtual === "favoritos" && favoritos.includes(t.id)) ||
+   (modoAtual === "historico" && recentes.includes(t.id));
 
-  });
+  return buscaOk && categoriaOk && modoOk;
+ });
 
-  resultado.textContent = termo === ""
-    ? "Todas as tarefas disponíveis"
-    : encontrados + " tarefa(s) encontrada(s)";
+ if (modoAtual === "historico") {
+  encontrados.sort((a,b) => recentes.indexOf(a.id) - recentes.indexOf(b.id));
+ }
 
-  vazio.style.display = encontrados === 0 ? "block" : "none";
+ lista.innerHTML = "";
 
+ encontrados.forEach(t => {
+  const card = document.createElement("div");
+  card.className = "tarefa";
+
+  const link = document.createElement("a");
+  link.className = "abrir";
+  link.href = abrirLink(t.pagina);
+  link.addEventListener("click", () => salvarHistorico(t.id));
+
+  const icone = document.createElement("div");
+  icone.className = "icone";
+  icone.textContent = t.icone;
+
+  const detalhes = document.createElement("div");
+  detalhes.className = "detalhes";
+
+  const nome = document.createElement("div");
+  nome.className = "nome";
+  nome.textContent = t.nome;
+
+  const info = document.createElement("div");
+  info.className = "info";
+  info.textContent = "Manual 150057 · Página " + t.pagina;
+
+  detalhes.append(nome, info);
+  link.append(icone, detalhes);
+
+  const estrela = document.createElement("button");
+  estrela.className = "estrela" +
+   (favoritos.includes(t.id) ? " marcada" : "");
+  estrela.textContent = favoritos.includes(t.id) ? "★" : "☆";
+  estrela.setAttribute("aria-label", "Marcar favorito");
+  estrela.addEventListener("click", () => alternarFavorito(t.id));
+
+  card.append(link, estrela);
+  lista.appendChild(card);
+ });
+
+ contador.textContent = encontrados.length + " tarefa(s) encontrada(s)";
+ vazio.style.display = encontrados.length ? "none" : "block";
+}
+
+pesquisa.addEventListener("input", renderizar);
+
+document.querySelectorAll(".categoria").forEach(botao => {
+ botao.addEventListener("click", () => {
+  categoriaAtual = botao.dataset.cat;
+
+  document.querySelectorAll(".categoria").forEach(b =>
+   b.classList.remove("ativa")
+  );
+  botao.classList.add("ativa");
+
+  modoAtual = "todas";
+  atualizarFiltros();
+  renderizar();
+ });
 });
+
+function atualizarFiltros() {
+ document.querySelectorAll(".filtro").forEach(b =>
+  b.classList.remove("ativo")
+ );
+ document.getElementById(modoAtual).classList.add("ativo");
+}
+
+document.getElementById("todas").onclick = () => {
+ modoAtual = "todas";
+ atualizarFiltros();
+ renderizar();
+};
+
+document.getElementById("favoritos").onclick = () => {
+ modoAtual = "favoritos";
+ atualizarFiltros();
+ renderizar();
+};
+
+document.getElementById("historico").onclick = () => {
+ modoAtual = "historico";
+ atualizarFiltros();
+ renderizar();
+};
+
+document.getElementById("abrirManual").href = abrirLink(1);
+
+renderizar();
 
 </script>
 
 </body>
-</html>
+  </html>
+  
