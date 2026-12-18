@@ -592,7 +592,24 @@ async function verificarAcesso() {
 }
 
 verificarAcesso();
-  
+  async function sairDoSistema() {
+  const confirmar = confirm("Deseja realmente sair do sistema?");
+
+  if (!confirmar) return;
+
+  const { error } = await window.supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Não foi possível sair. Tente novamente.");
+    return;
+  }
+
+  localStorage.removeItem("tipoUsuario");
+
+  alert("Você saiu do Simplifica Tarefa.");
+
+  location.reload();
+  }
 async function abrirInscricao() {
   const nome = prompt("Digite seu nome completo:");
   if (!nome || !nome.trim()) return;
