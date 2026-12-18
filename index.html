@@ -717,6 +717,41 @@ async function abrirInscricao() {
   <div id="listaManuais" style="margin-top:15px;">
     Nenhum manual carregado.
   </div>
+</section>
+
+<section id="painelKMZ" style="display:none;background:#10243d;color:white;padding:20px;margin:20px;border-radius:12px;">
+
+  <h2>🗺️ Gerenciar mapas KMZ</h2>
+
+  <label>Nome do mapa ou cidade:</label>
+  <input id="nomeMapaKMZ" type="text"
+    placeholder="Ex.: Santo Ângelo"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>Subestação:</label>
+  <input id="subestacaoKMZ" type="text"
+    placeholder="Ex.: SAG"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>Selecionar arquivo KMZ:</label>
+  <input id="arquivoKMZ" type="file" accept=".kmz,application/vnd.google-earth.kmz"
+    style="display:block;margin:12px 0;">
+
+  <button type="button" onclick="enviarMapaKMZ()"
+    style="padding:13px;background:#168b55;color:white;border:0;border-radius:8px;">
+    Enviar mapa KMZ
+  </button>
+
+  <h3>Mapas cadastrados</h3>
+
+  <button onclick="carregarMapasKMZ()"
+    style="padding:12px;border:0;border-radius:8px;">
+    Atualizar lista
+  </button>
+
+  <div id="listaMapasKMZ" style="margin-top:15px;">
+    Nenhum mapa carregado.
+  </div>
 
 </section>
 
