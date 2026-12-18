@@ -804,7 +804,7 @@ async function enviarManualPDF() {
   const nome = document.getElementById("nomeManual").value.trim();
   const descricao = document.getElementById("descricaoManual").value.trim();
   const arquivo = document.getElementById("arquivoManual").files[0];
-alert("Nome: " + nome + "\nArquivo: " + (arquivo ? arquivo.name : "Nenhum arquivo"));
+
   
   if (!nome || !arquivo) {
     alert("Informe o nome e selecione um PDF.");
