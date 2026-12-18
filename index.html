@@ -656,6 +656,40 @@ async function abrirInscricao() {
   </div>
 </section>
 
+<section id="painelManuais" style="display:none;background:#10243d;color:white;padding:20px;margin:20px;border-radius:12px;">
+
+  <h2>📚 Gerenciar manuais PDF</h2>
+
+  <label>Nome do manual:</label>
+  <input id="nomeManual" type="text" placeholder="Ex.: Manual de Subtransmissão"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>Descrição:</label>
+  <input id="descricaoManual" type="text" placeholder="Descrição do manual"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>Selecionar arquivo PDF:</label>
+  <input id="arquivoManual" type="file" accept=".pdf,application/pdf"
+    style="display:block;margin:12px 0;">
+
+  <button onclick="enviarManualPDF()"
+    style="padding:13px;background:#168b55;color:white;border:0;border-radius:8px;">
+    Enviar manual
+  </button>
+
+  <h3>Manuais cadastrados</h3>
+
+  <button onclick="carregarManuaisPDF()"
+    style="padding:12px;border:0;border-radius:8px;">
+    Atualizar lista
+  </button>
+
+  <div id="listaManuais" style="margin-top:15px;">
+    Nenhum manual carregado.
+  </div>
+
+</section>
+
 <script>
 
 async function carregarSolicitacoes() {
