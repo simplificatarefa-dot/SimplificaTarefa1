@@ -398,7 +398,15 @@ function normalizar(texto) {
  .normalize("NFD")
  .replace(/[\u0300-\u036f]/g, "");
 }
+function abrirRedes() {
+  alert("A área de busca de redes será aberta nesta etapa.");
+}
 
+function abrirManuais() {
+  document.getElementById("telaInicial").style.display = "none";
+  document.getElementById("telaManuais").style.display = "block";
+  window.scrollTo(0, 0);
+}
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
 
