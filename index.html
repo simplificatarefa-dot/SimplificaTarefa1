@@ -798,7 +798,159 @@ async function processarSolicitacao(id, acao) {
 }
 
 
+  
+async function enviarManualPDF() {
+  const nome = document.getElementById("nomeManual").value.trim();
+  const descricao = document.getElementById("descricaoManual").value.trim();
+  const arquivo = document.getElementById("arquivoManual").files[0];
 
+  if (!nome || !arquivo) {
+    alert("Informe o nome e selecione um PDF.");
+    return;
+  }
+
+  if (arquivo.type !== "application/pdf" &&
+      !arquivo.name.toLowerCase().endsWith(".pdf")) {
+    alert("Selecione um arquivo PDF válido.");
+    return;
+  }
+
+  const { data: sessaoData } =
+    await window.supabaseClient.auth.getSession();
+
+  if (!sessaoData.session) {
+    alert("Faça login novamente.");
+    return;
+  }
+
+  const caminho = crypto.randomUUID() + ".pdf";
+
+  const { error: envioErro } = await window.supabaseClient
+    .storage
+    .from("manuais-pdf")
+    .upload(caminho, arquivo, {
+      contentType: "application/pdf",
+      upsert: false
+    });
+
+  if (envioErro) {
+    alert("Erro ao enviar PDF: " + envioErro.message);
+    return;
+  }
+
+  const { error: cadastroErro } = await window.supabaseClient
+    .from("manuais_pdf")
+    .insert({
+      nome: nome,
+      nome_arquivo: arquivo.name,
+      caminho_arquivo: caminho,
+      descricao: descricao
+    });
+
+  if (cadastroErro) {
+    await window.supabaseClient
+      .storage
+      .from("manuais-pdf")
+      .remove([caminho]);
+
+    alert("Erro ao cadastrar manual: " + cadastroErro.message);
+    return;
+  }
+
+  alert("Manual enviado com sucesso!");
+
+  document.getElementById("nomeManual").value = "";
+  document.getElementById("descricaoManual").value = "";
+  document.getElementById("arquivoManual").value = "";
+
+  carregarManuaisPDF();
+}
+
+async function carregarManuaisPDF() {
+  const lista = document.getElementById("listaManuais");
+  lista.textContent = "Carregando manuais...";
+
+  const { data, error } = await window.supabaseClient
+    .from("manuais_pdf")
+    .select("*")
+    .order("criado_em", { ascending: false });
+
+  if (error) {
+    lista.textContent = "Erro ao carregar manuais: " + error.message;
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    lista.textContent = "Nenhum manual cadastrado.";
+    return;
+  }
+
+  for (const manual of data) {
+    const cartao = document.createElement("div");
+    cartao.style.cssText =
+      "background:#183653;padding:14px;margin-top:12px;border-radius:8px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = manual.nome;
+
+    const descricao = document.createElement("p");
+    descricao.textContent = manual.descricao || manual.nome_arquivo;
+
+    const abrir = document.createElement("button");
+    abrir.textContent = "Abrir PDF";
+    abrir.style.cssText = "padding:10px;margin:5px;border-radius:6px;";
+
+    abrir.onclick = async () => {
+      const { data: link, error: linkErro } =
+        await window.supabaseClient.storage
+          .from("manuais-pdf")
+          .createSignedUrl(manual.caminho_arquivo, 3600);
+
+      if (linkErro) {
+        alert("Não foi possível abrir o PDF.");
+        return;
+      }
+
+      window.open(link.signedUrl, "_blank");
+    };
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "Excluir";
+    excluir.style.cssText =
+      "padding:10px;margin:5px;background:#b83232;color:white;border:0;border-radius:6px;";
+
+    excluir.onclick = async () => {
+      if (!confirm("Deseja excluir este manual?")) return;
+
+      const { error: arquivoErro } = await window.supabaseClient
+        .storage.from("manuais-pdf")
+        .remove([manual.caminho_arquivo]);
+
+      if (arquivoErro) {
+        alert("Erro ao excluir arquivo: " + arquivoErro.message);
+        return;
+      }
+
+      const { error: bancoErro } = await window.supabaseClient
+        .from("manuais_pdf")
+        .delete()
+        .eq("id", manual.id);
+
+      if (bancoErro) {
+        alert("Arquivo removido, mas houve erro ao excluir o cadastro: " + bancoErro.message);
+        return;
+      }
+
+      alert("Manual excluído!");
+      carregarManuaisPDF();
+    };
+
+    cartao.append(titulo, descricao, abrir, excluir);
+    lista.appendChild(cartao);
+  }
+}
 async function mostrarPainelAdmin() {
   const { data } = await window.supabaseClient.auth.getSession();
 
@@ -815,6 +967,7 @@ async function mostrarPainelAdmin() {
     document.getElementById("painelManuais").style.display = "block";
 
     carregarSolicitacoes();
+    carregarManuaisPDF();
   }
 }
 
