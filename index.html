@@ -725,6 +725,47 @@ async function enviarMapaKMZ() {
 
   carregarMapasKMZ();
 }
+  async function carregarMapasKMZ() {
+
+  const lista = document.getElementById("listaMapasKMZ");
+
+  lista.innerHTML = "Carregando mapas...";
+
+  const { data, error } = await window.supabaseClient
+    .from("mapas_kmz")
+    .select("*")
+    .order("cidade", { ascending: true });
+
+  if (error) {
+    lista.innerHTML = "Erro: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.innerHTML = "Nenhum mapa cadastrado.";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  data.forEach(mapa => {
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+      "background:#1b3b5e;padding:15px;margin:10px 0;border-radius:10px;";
+
+    item.innerHTML = `
+      <strong style="color:#FFD43B;">
+        ${mapa.cidade}
+      </strong>
+      <p>${mapa.nome_arquivo}</p>
+    `;
+
+    lista.appendChild(item);
+
+  });
+  }
 async function entrarNoSistema() {
   
 
