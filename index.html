@@ -1268,10 +1268,12 @@ async function mostrarPainelAdmin() {
 
   if (perfil && perfil.tipo === "admin" && perfil.aprovado) {
     document.getElementById("painelAdmin").style.display = "block";
-    document.getElementById("painelManuais").style.display = "block";
+document.getElementById("painelManuais").style.display = "block";
+document.getElementById("painelKMZ").style.display = "block";
 
-    carregarSolicitacoes();
-    carregarManuaisPDF();
+carregarSolicitacoes();
+carregarManuaisPDF();
+carregarMapasKMZ();
   }
 }
 
