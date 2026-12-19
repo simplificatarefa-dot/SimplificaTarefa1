@@ -342,23 +342,54 @@ footer {
   <div id="resultadoDispositivo" style="margin-top:20px;">
     Aguardando pesquisa...
   </div>
+
 <section id="bibliotecaKMZ" style="
   margin-top:30px;
-  background:#10243d;
-  padding:18px;
-  border-radius:14px;
+  background:linear-gradient(145deg,#142f50,#0d2038);
+  padding:20px;
+  border:1px solid #285078;
+  border-radius:16px;
+  box-shadow:0 5px 18px rgba(0,0,0,0.20);
 ">
 
-  <h3 style="color:#FFD43B;margin-top:0;">
-    📁 BIBLIOTECA DE ARQUIVOS KMZ / KML
-  </h3>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+    <div style="
+      background:#1766A6;
+      width:45px;
+      height:45px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:23px;
+    ">📁</div>
 
-  <p style="font-size:14px;color:#cbd5e1;">
-    Selecione os mapas que deseja utilizar nas pesquisas.
+    <div>
+      <h3 style="margin:0;color:#FFD43B;font-size:17px;">
+        BIBLIOTECA DE MAPAS
+      </h3>
+      <small style="color:#b8cce0;">Arquivos KMZ / KML</small>
+    </div>
+  </div>
+
+  <p style="color:#cbd5e1;font-size:13px;line-height:1.5;">
+    Escolha os mapas que deseja utilizar nas pesquisas de dispositivos.
   </p>
 
   <div id="listaBibliotecaKMZ">
-    Os mapas cadastrados na nuvem aparecerão aqui.
+    <div style="
+      background:#1b3b5e;
+      border:1px solid #31577d;
+      border-radius:12px;
+      padding:18px;
+      text-align:center;
+    ">
+      <div style="font-size:30px;">🗺️</div>
+      <strong style="color:white;">Seus mapas aparecerão aqui</strong>
+      <p style="color:#b8cce0;font-size:12px;margin-bottom:0;">
+        Aguardando conexão com os arquivos armazenados na nuvem.
+      </p>
+    </div>
   </div>
 
 </section>
