@@ -491,7 +491,8 @@ function abrirManuais() {
   document.getElementById("telaManuais").style.display = "block";
   window.scrollTo(0, 0);
 }
-  async function carregarBibliotecaKMZ() {
+  
+async function carregarBibliotecaKMZ() {
   const lista = document.getElementById("listaBibliotecaKMZ");
 
   lista.innerHTML = "Carregando mapas...";
@@ -511,6 +512,9 @@ function abrirManuais() {
     return;
   }
 
+  const chave = "mapasKMZAtivos";
+  let ativos = JSON.parse(localStorage.getItem(chave) || "[]");
+
   lista.innerHTML = "";
 
   data.forEach(mapa => {
@@ -519,18 +523,53 @@ function abrirManuais() {
     cartao.style.cssText =
       "background:#1b3b5e;padding:15px;margin-bottom:12px;border-radius:12px;border:1px solid #31577d;";
 
+    const ativo = ativos.includes(mapa.caminho_arquivo);
+
     cartao.innerHTML = `
       <strong style="color:#FFD43B;font-size:16px;">
         ${mapa.cidade}
       </strong>
+
       <p style="color:white;font-size:13px;margin:8px 0;">
         ${mapa.nome_arquivo}
       </p>
+
+      <p class="statusMapa" style="color:white;">
+        ${ativo ? "Mapa ATIVO" : "Mapa DESATIVADO"}
+      </p>
+
+      <button type="button" class="botaoMapa"
+        style="padding:10px 16px;border:0;border-radius:8px;
+        background:${ativo ? "#b83232" : "#168b55"};color:white;">
+        ${ativo ? "DESATIVAR MAPA" : "ATIVAR MAPA"}
+      </button>
     `;
+
+    const botao = cartao.querySelector(".botaoMapa");
+    const status = cartao.querySelector(".statusMapa");
+
+    botao.addEventListener("click", () => {
+      let selecionados = JSON.parse(
+        localStorage.getItem(chave) || "[]"
+      );
+
+      if (selecionados.includes(mapa.caminho_arquivo)) {
+        selecionados = selecionados.filter(
+          item => item !== mapa.caminho_arquivo
+        );
+      } else {
+        selecionados.push(mapa.caminho_arquivo);
+      }
+
+      localStorage.setItem(chave, JSON.stringify(selecionados));
+
+      carregarBibliotecaKMZ();
+    });
 
     lista.appendChild(cartao);
   });
-  }
+}
+
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
 
