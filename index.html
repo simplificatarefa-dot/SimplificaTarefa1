@@ -528,7 +528,82 @@ window.supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+async function enviarMapaKMZ() {
 
+  const cidade = document.getElementById("nomeMapaKMZ").value.trim();
+  const subestacao = document.getElementById("subestacaoKMZ").value.trim();
+  const arquivo = document.getElementById("arquivoKMZ").files[0];
+
+  if (!cidade || !arquivo) {
+    alert("Informe a cidade e selecione um arquivo KMZ.");
+    return;
+  }
+
+  if (!arquivo.name.toLowerCase().endsWith(".kmz")) {
+    alert("Selecione um arquivo KMZ válido.");
+    return;
+  }
+
+  const { data: usuarioData, error: erroUsuario } =
+    await window.supabaseClient.auth.getUser();
+
+  if (erroUsuario || !usuarioData.user) {
+    alert("Faça login novamente.");
+    return;
+  }
+
+  const nomeSeguro = arquivo.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9.-]/g, "_");
+
+  const pasta = cidade
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "_");
+
+  const caminho = pasta + "/" + Date.now() + "_" + nomeSeguro;
+
+  const { error: erroUpload } =
+    await window.supabaseClient.storage
+      .from("arquivos-kmz")
+      .upload(caminho, arquivo, {
+        contentType: "application/vnd.google-earth.kmz",
+        upsert: false
+      });
+
+  if (erroUpload) {
+    alert("Erro ao enviar KMZ: " + erroUpload.message);
+    return;
+  }
+
+  const { error: erroCadastro } =
+    await window.supabaseClient
+      .from("mapas_kmz")
+      .insert({
+        cidade: cidade,
+        nome_arquivo: arquivo.name,
+        caminho_arquivo: caminho,
+        criado_por: usuarioData.user.id
+      });
+
+  if (erroCadastro) {
+    await window.supabaseClient.storage
+      .from("arquivos-kmz")
+      .remove([caminho]);
+
+    alert("Erro ao cadastrar mapa: " + erroCadastro.message);
+    return;
+  }
+
+  alert("Mapa KMZ enviado com sucesso!");
+
+  document.getElementById("nomeMapaKMZ").value = "";
+  document.getElementById("subestacaoKMZ").value = "";
+  document.getElementById("arquivoKMZ").value = "";
+
+  carregarMapasKMZ();
+}
 async function entrarNoSistema() {
   
 
