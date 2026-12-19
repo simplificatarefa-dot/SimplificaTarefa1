@@ -420,9 +420,10 @@ function normalizar(texto) {
  return texto.toLowerCase()
  .normalize("NFD")
  .replace(/[\u0300-\u036f]/g, "");
-}
-function abrirRedes() {
-  alert("A área de busca de redes será aberta nesta etapa.");
+                                      }function abrirRedes() {
+  document.getElementById("telaInicial").style.display = "none";
+  document.getElementById("telaRedes").style.display = "block";
+  window.scrollTo(0, 0);
 }
 
 function abrirManuais() {
