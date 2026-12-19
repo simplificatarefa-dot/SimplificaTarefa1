@@ -488,6 +488,46 @@ function abrirManuais() {
   document.getElementById("telaManuais").style.display = "block";
   window.scrollTo(0, 0);
 }
+  async function carregarBibliotecaKMZ() {
+  const lista = document.getElementById("listaBibliotecaKMZ");
+
+  lista.innerHTML = "Carregando mapas...";
+
+  const { data, error } = await window.supabaseClient
+    .from("mapas_kmz")
+    .select("*")
+    .order("cidade", { ascending: true });
+
+  if (error) {
+    lista.innerHTML = "Erro ao carregar mapas: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.innerHTML = "Nenhum mapa cadastrado ainda.";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  data.forEach(mapa => {
+    const cartao = document.createElement("div");
+
+    cartao.style.cssText =
+      "background:#1b3b5e;padding:15px;margin-bottom:12px;border-radius:12px;border:1px solid #31577d;";
+
+    cartao.innerHTML = `
+      <strong style="color:#FFD43B;font-size:16px;">
+        ${mapa.cidade}
+      </strong>
+      <p style="color:white;font-size:13px;margin:8px 0;">
+        ${mapa.nome_arquivo}
+      </p>
+    `;
+
+    lista.appendChild(cartao);
+  });
+  }
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
 
