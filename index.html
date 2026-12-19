@@ -767,7 +767,52 @@ async function enviarMapaKMZ() {
 
   carregarMapasKMZ();
 }
-  async function carregarMapasKMZ() {
+  
+async function importarEquipamentosKMZ(mapaId, botao) {
+  if (!confirm("Deseja importar os equipamentos deste mapa?")) {
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "IMPORTANDO...";
+
+  try {
+    const { data, error } =
+      await window.supabaseClient.functions.invoke(
+        "importar-kmz",
+        {
+          body: { mapa_id: mapaId }
+        }
+      );
+
+    if (error) {
+      let detalhe = error.message;
+
+      if (error.context) {
+        try {
+          const resposta = await error.context.json();
+          detalhe = resposta.erro || resposta.message || detalhe;
+        } catch (_) {}
+      }
+
+      alert("Erro na importação: " + detalhe);
+      return;
+    }
+
+    alert(
+      "Importação concluída!\nEquipamentos: " +
+      data.equipamentos_importados
+    );
+
+  } catch (erro) {
+    alert("Erro: " + erro.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "IMPORTAR EQUIPAMENTOS";
+  }
+}
+
+async function carregarMapasKMZ() {
 
   const lista = document.getElementById("listaMapasKMZ");
 
@@ -801,13 +846,27 @@ async function enviarMapaKMZ() {
       <strong style="color:#FFD43B;">
         ${mapa.cidade}
       </strong>
+
       <p>${mapa.nome_arquivo}</p>
+
+      <button type="button"
+        class="botaoImportarKMZ"
+        style="padding:12px;background:#168b55;color:white;border:0;border-radius:8px;">
+        IMPORTAR EQUIPAMENTOS
+      </button>
     `;
+
+    const botao = item.querySelector(".botaoImportarKMZ");
+
+    botao.addEventListener("click", () => {
+      importarEquipamentosKMZ(mapa.id, botao);
+    });
 
     lista.appendChild(item);
 
   });
-  }
+}
+
 async function entrarNoSistema() {
   
 
