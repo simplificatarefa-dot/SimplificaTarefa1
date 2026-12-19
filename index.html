@@ -779,7 +779,7 @@ async function importarEquipamentosKMZ(mapaId, botao) {
   try {
     const { data, error } =
       await window.supabaseClient.functions.invoke(
-        "importar-kmz",
+        "importar-kmz-",
         {
           body: { mapa_id: mapaId }
         }
