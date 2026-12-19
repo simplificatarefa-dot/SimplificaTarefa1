@@ -473,16 +473,18 @@ function normalizar(texto) {
  return texto.toLowerCase()
  .normalize("NFD")
  .replace(/[\u0300-\u036f]/g, "");
-                                      }function abrirRedes() {
+                                      function abrirRedes() {
   document.getElementById("telaInicial").style.display = "none";
   document.getElementById("telaRedes").style.display = "block";
+  carregarBibliotecaKMZ();
   window.scrollTo(0, 0);
 }
+
 function voltarInicio() {
   document.getElementById("telaRedes").style.display = "none";
   document.getElementById("telaInicial").style.display = "block";
- carregarBibliotecaKMZ(); window.scrollTo(0, 0);
-   }
+  window.scrollTo(0, 0);
+}
 function abrirManuais() {
   document.getElementById("telaInicial").style.display = "none";
   document.getElementById("telaManuais").style.display = "block";
