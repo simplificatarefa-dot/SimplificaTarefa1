@@ -575,6 +575,7 @@ async function carregarBibliotecaKMZ() {
 
       localStorage.setItem(chave, JSON.stringify(selecionados));
 
+      carregarAlimentadoresNoMapa();
       carregarBibliotecaKMZ();
     });
 
