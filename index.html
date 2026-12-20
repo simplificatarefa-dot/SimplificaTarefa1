@@ -602,9 +602,26 @@ if (mapaRede) return;
     13
   );
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const mapaNormal = L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
     attribution: "&copy; OpenStreetMap"
-  }).addTo(mapaRede);
+  }
+);
+
+const mapaSatelite = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution: "Tiles &copy; Esri"
+  }
+);
+
+mapaNormal.addTo(mapaRede);
+
+L.control.layers({
+  "Mapa normal": mapaNormal,
+  "Satélite": mapaSatelite
+}).addTo(mapaRede);
 
   setTimeout(() => {
     mapaRede.invalidateSize();
