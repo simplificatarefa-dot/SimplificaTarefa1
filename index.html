@@ -1574,11 +1574,19 @@ async function pesquisarDispositivo() {
       dispositivo.nome ||
       "Equipamento";
 
-    const detalhes = document.createElement("p");
-    detalhes.style.margin = "8px 0";
-    detalhes.textContent =
-      "Tipo: " + (dispositivo.tipo || "Não informado") +
-      " | Cidade: " + (mapa?.cidade || "Não informada");
+    
+const detalhes = document.createElement("p");
+detalhes.style.margin = "8px 0";
+detalhes.style.whiteSpace = "pre-line";
+
+const tipoLimpo = (dispositivo.tipo || "Não informado")
+  .replace(/^Posto\s+/i, "");
+
+detalhes.textContent =
+  "Tipo: " + tipoLimpo +
+  "\nCidade: " + (mapa?.cidade || "Não informada") +
+  "\nAlimentador: Em identificação";
+
 
     const coordenadas = document.createElement("p");
     coordenadas.style.margin = "8px 0";
