@@ -1495,6 +1495,112 @@ async function carregarManuaisPDF() {
   }
 }
 async function mostrarPainelAdmin() {
+  
+async function pesquisarDispositivo() {
+  const campo = document.getElementById("pesquisaDispositivo");
+  const resultado = document.getElementById("resultadoDispositivo");
+
+  const termo = campo.value.trim();
+
+  if (termo.length < 2) {
+    resultado.textContent = "Digite pelo menos 2 caracteres.";
+    return;
+  }
+
+  resultado.textContent = "Pesquisando equipamentos...";
+
+  const ativos = JSON.parse(
+    localStorage.getItem("mapasKMZAtivos") || "[]"
+  );
+
+  if (ativos.length === 0) {
+    resultado.textContent = "Ative um mapa na Biblioteca de Mapas.";
+    return;
+  }
+
+  const { data: mapas, error: erroMapas } =
+    await window.supabaseClient
+      .from("mapas_kmz")
+      .select("id, cidade")
+      .in("caminho_arquivo", ativos);
+
+  if (erroMapas) {
+    resultado.textContent = "Erro ao consultar mapas: " + erroMapas.message;
+    return;
+  }
+
+  if (!mapas || mapas.length === 0) {
+    resultado.textContent = "Nenhum mapa ativo encontrado.";
+    return;
+  }
+
+  const idsMapas = mapas.map(m => m.id);
+
+  const { data: dispositivos, error } =
+    await window.supabaseClient
+      .from("dispositivos_kmz")
+      .select("id, mapa_id, nome, numero_serie, numero_operativo, tipo, latitude, longitude")
+      .in("mapa_id", idsMapas)
+      .or(
+        "numero_operativo.ilike.%" + termo +
+        "%,numero_serie.ilike.%" + termo + "%"
+      )
+      .limit(50);
+
+  if (error) {
+    resultado.textContent = "Erro na pesquisa: " + error.message;
+    return;
+  }
+
+  resultado.innerHTML = "";
+
+  if (!dispositivos || dispositivos.length === 0) {
+    resultado.textContent = "Nenhum equipamento encontrado.";
+    return;
+  }
+
+  dispositivos.forEach(dispositivo => {
+    const mapa = mapas.find(m => m.id === dispositivo.mapa_id);
+
+    const cartao = document.createElement("div");
+
+    cartao.style.cssText =
+      "background:#1b3b5e;color:white;padding:15px;margin-bottom:12px;border-radius:10px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent =
+      dispositivo.numero_operativo ||
+      dispositivo.numero_serie ||
+      dispositivo.nome ||
+      "Equipamento";
+
+    const detalhes = document.createElement("p");
+    detalhes.style.margin = "8px 0";
+    detalhes.textContent =
+      "Tipo: " + (dispositivo.tipo || "Não informado") +
+      " | Cidade: " + (mapa?.cidade || "Não informada");
+
+    const coordenadas = document.createElement("p");
+    coordenadas.style.margin = "8px 0";
+    coordenadas.textContent =
+      "Latitude: " + dispositivo.latitude +
+      " | Longitude: " + dispositivo.longitude;
+
+    cartao.append(titulo, detalhes, coordenadas);
+    resultado.appendChild(cartao);
+  });
+
+  const contador = document.createElement("p");
+  contador.textContent =
+    dispositivos.length + " equipamento(s) encontrado(s).";
+
+  resultado.prepend(contador);
+}
+
+document
+  .getElementById("pesquisaDispositivo")
+  .addEventListener("input", pesquisarDispositivo);
+
   const { data } = await window.supabaseClient.auth.getSession();
 
   if (!data.session) return;
