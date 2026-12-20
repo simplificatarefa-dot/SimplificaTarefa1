@@ -579,7 +579,27 @@ async function carregarBibliotecaKMZ() {
     lista.appendChild(cartao);
   });
 }
+let mapaRede = null;
 
+function inicializarMapaRede() {
+  const elemento = document.getElementById("mapaRede");
+
+  if (!elemento || mapaRede) return;
+
+  mapaRede = L.map("mapaRede").setView(
+    [-28.2871, -54.2885],
+    13
+  );
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(mapaRede);
+
+  setTimeout(() => {
+    mapaRede.invalidateSize();
+  }, 300);
+}
+  
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
 
