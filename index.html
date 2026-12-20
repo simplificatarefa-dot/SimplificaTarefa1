@@ -627,6 +627,84 @@ L.control.layers({
     mapaRede.invalidateSize();
   }, 300);
 }
+
+let camadaAlimentadores = null;
+
+async function carregarAlimentadoresNoMapa() {
+  if (!mapaRede) return;
+
+  if (!camadaAlimentadores) {
+    camadaAlimentadores = L.layerGroup().addTo(mapaRede);
+  }
+
+  camadaAlimentadores.clearLayers();
+
+  const chave = "mapasKMZAtivos";
+  const ativos = JSON.parse(localStorage.getItem(chave) || "[]");
+
+  if (ativos.length === 0) return;
+
+  const { data: mapas, error: erroMapas } =
+    await window.supabaseClient
+      .from("mapas_kmz")
+      .select("id, caminho_arquivo")
+      .in("caminho_arquivo", ativos);
+
+  if (erroMapas) {
+    console.error("Erro ao buscar mapas:", erroMapas);
+    return;
+  }
+
+  if (!mapas || mapas.length === 0) return;
+
+  const idsMapas = mapas.map(mapa => mapa.id);
+
+  const { data: alimentadores, error } =
+    await window.supabaseClient
+      .from("alimentadores_kmz")
+      .select("codigo, nome, coordenadas, mapa_id")
+      .in("mapa_id", idsMapas);
+
+  if (error) {
+    console.error("Erro ao carregar alimentadores:", error);
+    return;
+  }
+
+  const cores = [
+    "#ff3333", "#3388ff", "#00aa66", "#ff9900",
+    "#9933ff", "#00cccc", "#ff66aa", "#aaaa00"
+  ];
+
+  (alimentadores || []).forEach((alimentador, indice) => {
+    const segmentos = alimentador.coordenadas || [];
+    const cor = cores[indice % cores.length];
+
+    segmentos.forEach(segmento => {
+      if (!Array.isArray(segmento) || segmento.length < 2) return;
+
+      const pontos = segmento.map(ponto => [
+        Number(ponto[1]),
+        Number(ponto[0])
+      ]);
+
+      const linha = L.polyline(pontos, {
+        color: cor,
+        weight: 4,
+        opacity: 0.85
+      });
+
+      linha.bindPopup(
+        "<strong>Alimentador: " +
+        alimentador.codigo +
+        "</strong><br>" +
+        (alimentador.nome || "")
+      );
+
+      linha.addTo(camadaAlimentadores);
+    });
+  });
+}
+
   
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
