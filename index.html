@@ -1579,8 +1579,22 @@ const detalhes = document.createElement("p");
 detalhes.style.margin = "8px 0";
 detalhes.style.whiteSpace = "pre-line";
 
-const tipoLimpo = (dispositivo.tipo || "Não informado")
-  .replace(/^Posto\s+/i, "");
+
+const tiposEquipamento = {
+  "Posto Religador": { nome: "Religador", sigla: "RL" },
+  "Posto Transformador": { nome: "Transformador", sigla: "TR" },
+  "Posto Chave": { nome: "Chave Faca", sigla: "FC" },
+  "Posto Chave Fusivel": { nome: "Chave Fusível", sigla: "FU" },
+  "Posto Chave Fusível": { nome: "Chave Fusível", sigla: "FU" }
+};
+
+const tipoInfo = tiposEquipamento[dispositivo.tipo] || {
+  nome: (dispositivo.tipo || "Não informado").replace(/^Posto\s+/i, ""),
+  sigla: ""
+};
+
+const tipoLimpo = tipoInfo.nome;
+
 
 detalhes.textContent =
   "Tipo: " + tipoLimpo +
