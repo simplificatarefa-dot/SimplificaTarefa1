@@ -1685,7 +1685,13 @@ botaoNavegar.onclick = () => {
   window.open(destino, "_blank");
 };
 
-    cartao.append(titulo, detalhes, coordenadas);
+    cartao.append(
+  titulo,
+  detalhes,
+  coordenadas,
+  botaoLocalizar,
+  botaoNavegar
+);
     resultado.appendChild(cartao);
   });
 
