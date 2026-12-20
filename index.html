@@ -585,7 +585,17 @@ let mapaRede = null;
 function inicializarMapaRede() {
   const elemento = document.getElementById("mapaRede");
 
-  if (!elemento || mapaRede) return;
+if (!elemento) {
+  alert("ERRO: área do mapa não encontrada!");
+  return;
+}
+
+if (typeof L === "undefined") {
+  alert("ERRO: Leaflet não foi carregado!");
+  return;
+}
+
+if (mapaRede) return;
 
   mapaRede = L.map("mapaRede").setView(
     [-28.2871, -54.2885],
