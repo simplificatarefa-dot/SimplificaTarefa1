@@ -1786,7 +1786,7 @@ function mostrarHistorico() {
 
   dispositivos.forEach(dispositivo => {
     const mapa = mapas.find(m => m.id === dispositivo.mapa_id);
-
+salvarHistorico(dispositivo, mapa?.cidade);
     const cartao = document.createElement("div");
     cartao.style.cssText = "background:#1b3b5e;color:white;padding:15px;margin-bottom:12px;border-radius:10px;";
 
