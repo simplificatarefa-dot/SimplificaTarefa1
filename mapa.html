@@ -1,1 +1,102 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simplifica Rede - Mapa</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #142f50;
+    }
+
+    #topo {
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      color: white;
+      background: #142f50;
+    }
+
+    #topo button {
+      padding: 8px 13px;
+      border: 0;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #142f50;
+      font-weight: bold;
+    }
+
+    #mapaTela {
+      width: 100%;
+      height: calc(100vh - 55px);
+      height: calc(100dvh - 55px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="topo">
+    <button onclick="history.back()">← VOLTAR</button>
+    <strong>SIMPLIFICA REDE</strong>
+    <span id="codigoAlimentador">MAPA</span>
+  </div>
+
+  <div id="mapaTela"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://bqvvqejnooycglmcssry.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_P77mfgKMqv2kz1yRGAqwWw_jomNPyhQ";
+
+    window.supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const mapa = L.map("mapaTela", {
+      preferCanvas: true
+    }).setView([-28.2871, -54.2885], 13);
+
+    const ruas = L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution: "&copy; OpenStreetMap"
+      }
+    );
+
+    const satelite = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "&copy; Esri"
+      }
+    );
+
+    ruas.addTo(mapa);
+
+    L.control.layers({
+      "Mapa normal": ruas,
+      "Satélite": satelite
+    }).addTo(mapa);
+
+    setTimeout(() => mapa.invalidateSize(), 300);
+  </script>
+
+</body>
+</html>
+
