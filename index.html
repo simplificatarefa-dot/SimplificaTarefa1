@@ -1948,39 +1948,250 @@ async function pesquisarDispositivo() {
       const lat = Number(dispositivo.latitude);
       const lng = Number(dispositivo.longitude);
 
+async function pesquisarDispositivo() {
+  const campo = document.getElementById("pesquisaDispositivo");
+  const resultado = document.getElementById("resultadoDispositivo");
+  const termo = campo.value.trim();
+
+  if (termo.length < 2) {
+    resultado.textContent = "Digite pelo menos 2 caracteres.";
+    return;
+  }
+
+  resultado.textContent = "Pesquisando equipamentos...";
+
+  const ativos = JSON.parse(localStorage.getItem("mapasKMZAtivos") || "[]");
+
+  if (ativos.length === 0) {
+    resultado.textContent = "Ative um mapa na Biblioteca de Mapas.";
+    return;
+  }
+
+  const { data: mapas, error: erroMapas } =
+    await window.supabaseClient
+      .from("mapas_kmz")
+      .select("id, cidade")
+      .in("caminho_arquivo", ativos);
+
+  if (erroMapas) {
+    resultado.textContent = "Erro ao consultar mapas: " + erroMapas.message;
+    return;
+  }
+
+  if (!mapas || mapas.length === 0) {
+    resultado.textContent = "Nenhum mapa ativo encontrado.";
+    return;
+  }
+
+  const idsMapas = mapas.map(m => m.id);
+
+  const { data: dispositivos, error } =
+    await window.supabaseClient
+      .from("dispositivos_kmz")
+      .select("id, mapa_id, nome, numero_serie, numero_operativo, tipo, latitude, longitude, alimentador_codigo")
+      .in("mapa_id", idsMapas)
+      .or("numero_operativo.ilike.%" + termo + "%,numero_serie.ilike.%" + termo + "%")
+      .limit(50);
+
+  if (error) {
+    resultado.textContent = "Erro na pesquisa: " + error.message;
+    return;
+  }
+
+  resultado.innerHTML = "";
+
+  if (!dispositivos || dispositivos.length === 0) {
+    resultado.textContent = "Nenhum equipamento encontrado.";
+    return;
+  }
+
+  dispositivos.forEach(dispositivo => {
+    const mapa = mapas.find(m => m.id === dispositivo.mapa_id);
+
+    const cartao = document.createElement("div");
+    cartao.style.cssText = "background:#1b3b5e;color:white;padding:15px;margin-bottom:12px;border-radius:10px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = dispositivo.numero_operativo || dispositivo.numero_serie || dispositivo.nome || "Equipamento";
+
+    const tiposEquipamento = {
+      "Posto Religador": { nome: "Religador", sigla: "RL" },
+      "Posto Transformador": { nome: "Transformador", sigla: "TR" },
+      "Posto Chave": { nome: "Chave Faca", sigla: "FC" },
+      "Posto Chave Fusivel": { nome: "Chave Fusível", sigla: "FU" },
+      "Posto Chave Fusível": { nome: "Chave Fusível", sigla: "FU" }
+    };
+
+    const tipoInfo = tiposEquipamento[dispositivo.tipo] || {
+      nome: (dispositivo.tipo || "Não informado").replace(/^Posto\s+/i, ""),
+      sigla: ""
+    };
+
+    const detalhes = document.createElement("p");
+    detalhes.style.cssText = "margin:8px 0;white-space:pre-line;";
+    detalhes.textContent =
+      "Tipo: " + tipoInfo.nome +
+      "\nCidade: " + (mapa?.cidade || "Não informada") +
+      "\nAlimentador: " + (dispositivo.alimentador_codigo || "Não identificado");
+
+    const coordenadas = document.createElement("p");
+    coordenadas.textContent = "Latitude: " + dispositivo.latitude + " | Longitude: " + dispositivo.longitude;
+
+    const botaoLocalizar = document.createElement("button");
+    botaoLocalizar.textContent = "📍 LOCALIZAR";
+    botaoLocalizar.style.cssText = "padding:10px 14px;margin:5px;background:#168b55;color:white;border:0;border-radius:7px;";
+
+    botaoLocalizar.onclick = () => {
+      if (!dispositivo.alimentador_codigo) {
+        alert("Este equipamento não possui alimentador associado.");
+        return;
+      }
+
+      const parametros = new URLSearchParams({
+        mapa_id: dispositivo.mapa_id,
+        alimentador: dispositivo.alimentador_codigo,
+        dispositivo_id: dispositivo.id
+      });
+
+      window.location.href = "mapa.html?" + parametros.toString();
+    };
+
+
+async function pesquisarDispositivo() {
+  const campo = document.getElementById("pesquisaDispositivo");
+  const resultado = document.getElementById("resultadoDispositivo");
+  const termo = campo.value.trim();
+
+  if (termo.length < 2) {
+    resultado.textContent = "Digite pelo menos 2 caracteres.";
+    return;
+  }
+
+  resultado.textContent = "Pesquisando equipamentos...";
+
+  const ativos = JSON.parse(localStorage.getItem("mapasKMZAtivos") || "[]");
+
+  if (ativos.length === 0) {
+    resultado.textContent = "Ative um mapa na Biblioteca de Mapas.";
+    return;
+  }
+
+  const { data: mapas, error: erroMapas } =
+    await window.supabaseClient
+      .from("mapas_kmz")
+      .select("id, cidade")
+      .in("caminho_arquivo", ativos);
+
+  if (erroMapas) {
+    resultado.textContent = "Erro ao consultar mapas: " + erroMapas.message;
+    return;
+  }
+
+  if (!mapas || mapas.length === 0) {
+    resultado.textContent = "Nenhum mapa ativo encontrado.";
+    return;
+  }
+
+  const idsMapas = mapas.map(m => m.id);
+
+  const { data: dispositivos, error } =
+    await window.supabaseClient
+      .from("dispositivos_kmz")
+      .select("id, mapa_id, nome, numero_serie, numero_operativo, tipo, latitude, longitude, alimentador_codigo")
+      .in("mapa_id", idsMapas)
+      .or("numero_operativo.ilike.%" + termo + "%,numero_serie.ilike.%" + termo + "%")
+      .limit(50);
+
+  if (error) {
+    resultado.textContent = "Erro na pesquisa: " + error.message;
+    return;
+  }
+
+  resultado.innerHTML = "";
+
+  if (!dispositivos || dispositivos.length === 0) {
+    resultado.textContent = "Nenhum equipamento encontrado.";
+    return;
+  }
+
+  dispositivos.forEach(dispositivo => {
+    const mapa = mapas.find(m => m.id === dispositivo.mapa_id);
+
+    const cartao = document.createElement("div");
+    cartao.style.cssText = "background:#1b3b5e;color:white;padding:15px;margin-bottom:12px;border-radius:10px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = dispositivo.numero_operativo || dispositivo.numero_serie || dispositivo.nome || "Equipamento";
+
+    const tiposEquipamento = {
+      "Posto Religador": { nome: "Religador", sigla: "RL" },
+      "Posto Transformador": { nome: "Transformador", sigla: "TR" },
+      "Posto Chave": { nome: "Chave Faca", sigla: "FC" },
+      "Posto Chave Fusivel": { nome: "Chave Fusível", sigla: "FU" },
+      "Posto Chave Fusível": { nome: "Chave Fusível", sigla: "FU" }
+    };
+
+    const tipoInfo = tiposEquipamento[dispositivo.tipo] || {
+      nome: (dispositivo.tipo || "Não informado").replace(/^Posto\s+/i, ""),
+      sigla: ""
+    };
+
+    const detalhes = document.createElement("p");
+    detalhes.style.cssText = "margin:8px 0;white-space:pre-line;";
+    detalhes.textContent =
+      "Tipo: " + tipoInfo.nome +
+      "\nCidade: " + (mapa?.cidade || "Não informada") +
+      "\nAlimentador: " + (dispositivo.alimentador_codigo || "Não identificado");
+
+    const coordenadas = document.createElement("p");
+    coordenadas.textContent = "Latitude: " + dispositivo.latitude + " | Longitude: " + dispositivo.longitude;
+
+    const botaoLocalizar = document.createElement("button");
+    botaoLocalizar.textContent = "📍 LOCALIZAR";
+    botaoLocalizar.style.cssText = "padding:10px 14px;margin:5px;background:#168b55;color:white;border:0;border-radius:7px;";
+
+    botaoLocalizar.onclick = () => {
+      if (!dispositivo.alimentador_codigo) {
+        alert("Este equipamento não possui alimentador associado.");
+        return;
+      }
+
+      const parametros = new URLSearchParams({
+        mapa_id: dispositivo.mapa_id,
+        alimentador: dispositivo.alimentador_codigo,
+        dispositivo_id: dispositivo.id
+      });
+
+      window.location.href = "mapa.html?" + parametros.toString();
+    };
+
+    const botaoNavegar = document.createElement("button");
+    botaoNavegar.textContent = "🧭 NAVEGAR";
+    botaoNavegar.style.cssText = "padding:10px 14px;margin:5px;background:#1766A6;color:white;border:0;border-radius:7px;";
+
+    botaoNavegar.onclick = () => {
+      const lat = Number(dispositivo.latitude);
+      const lng = Number(dispositivo.longitude);
+
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
         alert("Coordenadas inválidas.");
         return;
       }
 
-      const destino =
-        "https://www.google.com/maps/dir/?api=1&destination=" +
-        lat + "," + lng;
-
+      const destino = "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng;
       window.open(destino, "_blank");
     };
 
-    cartao.append(
-      titulo,
-      detalhes,
-      coordenadas,
-      botaoLocalizar,
-      botaoNavegar
-    );
-
+    cartao.append(titulo, detalhes, coordenadas, botaoLocalizar, botaoNavegar);
     resultado.appendChild(cartao);
   });
 
   const contador = document.createElement("p");
-  contador.textContent =
-    dispositivos.length + " equipamento(s) encontrado(s).";
-
+  contador.textContent = dispositivos.length + " equipamento(s) encontrado(s).";
   resultado.prepend(contador);
 }
 
-document
-  .getElementById("pesquisaDispositivo")
-  .addEventListener("input", pesquisarDispositivo);
+document.getElementById("pesquisaDispositivo").addEventListener("input", pesquisarDispositivo);
 
 
 async function mostrarPainelAdmin() {
@@ -1988,11 +2199,16 @@ async function mostrarPainelAdmin() {
 
   if (!data.session) return;
 
-  const { data: perfil } = await window.supabaseClient
+  const { data: perfil, error } = await window.supabaseClient
     .from("profiles")
     .select("tipo, aprovado")
     .eq("id", data.session.user.id)
     .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao consultar perfil:", error);
+    return;
+  }
 
   if (perfil && perfil.tipo === "admin" && perfil.aprovado) {
     document.getElementById("painelAdmin").style.display = "block";
@@ -2006,6 +2222,7 @@ async function mostrarPainelAdmin() {
 }
 
 mostrarPainelAdmin();
+
 
 </script>
 
