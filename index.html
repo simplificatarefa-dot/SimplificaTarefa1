@@ -1845,6 +1845,7 @@ function mostrarHistorico() {
     botaoNavegar.style.cssText = "padding:10px 14px;margin:5px;background:#1766A6;color:white;border:0;border-radius:7px;";
 
     botaoNavegar.onclick = () => {
+      salvarHistorico(dispositivo, mapa?.cidade);
       const lat = Number(dispositivo.latitude);
       const lng = Number(dispositivo.longitude);
 
