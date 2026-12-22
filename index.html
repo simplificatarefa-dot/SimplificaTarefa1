@@ -844,7 +844,7 @@ async function mostrarAlimentadorDoDispositivo(dispositivo) {
     localizar.textContent = "📍 LOCALIZAR";
     localizar.style.margin = "4px";
     localizar.onclick = () => {
-      mapaRede.setView([lat, lng], 19);
+      mapaRede.setView([lat, lng], 19);mostrarAlimentadorDoDispositivo(dispositivo);
       marcador.openPopup();
     };
 
