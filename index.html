@@ -1771,7 +1771,7 @@ const tipoLimpo = tipoInfo.nome;
 detalhes.textContent =
   "Tipo: " + tipoLimpo +
   "\nCidade: " + (mapa?.cidade || "Não informada") +
-  "\nAlimentador: Em identificação";
+  "\nAlimentador: " + (dispositivo.alimentador_codigo || "Não identificado");
 
 
     const coordenadas = document.createElement("p");
