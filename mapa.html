@@ -95,6 +95,214 @@
     }).addTo(mapa);
 
     setTimeout(() => mapa.invalidateSize(), 300);
+  
+async function carregarRede() {
+  const parametros = new URLSearchParams(window.location.search);
+
+  const mapaId = parametros.get("mapa_id");
+  const codigo = parametros.get("alimentador");
+  const dispositivoId = parametros.get("dispositivo_id");
+
+  if (!mapaId || !codigo) {
+    alert("Dados do alimentador não encontrados.");
+    return;
+  }
+
+  document.getElementById("codigoAlimentador").textContent = codigo;
+
+  const { data: sessao } = await window.supabaseClient.auth.getSession();
+
+  if (!sessao.session) {
+    alert("Sua sessão expirou. Entre novamente no Simplifica Rede.");
+    return;
+  }
+
+  const { data: alimentador, error: erroLinha } =
+    await window.supabaseClient
+      .from("alimentadores_kmz")
+      .select("codigo, nome, coordenadas")
+      .eq("mapa_id", mapaId)
+      .eq("codigo", codigo)
+      .maybeSingle();
+
+  if (erroLinha || !alimentador) {
+    alert("Não foi possível carregar a linha do alimentador.");
+    console.error(erroLinha);
+    return;
+  }
+
+  const limites = [];
+
+  (alimentador.coordenadas || []).forEach(segmento => {
+    if (!Array.isArray(segmento) || segmento.length < 2) return;
+
+    const pontos = segmento.map(ponto => [
+      Number(ponto[1]),
+      Number(ponto[0])
+    ]);
+
+    pontos.forEach(p => limites.push(p));
+
+    L.polyline(pontos, {
+      color: "#ff3333",
+      weight: 4,
+      opacity: 0.9
+    }).addTo(mapa);
+  });
+
+  const camadaEquipamentos = L.layerGroup().addTo(mapa);
+
+  let inicio = 0;
+  const tamanhoLote = 500;
+  let selecionado = null;
+
+  while (true) {
+    const { data: equipamentos, error } =
+      await window.supabaseClient
+        .from("dispositivos_kmz")
+        .select("id, numero_operativo, numero_serie, nome, tipo, latitude, longitude")
+        .eq("mapa_id", mapaId)
+        .eq("alimentador_codigo", codigo)
+        .range(inicio, inicio + tamanhoLote - 1);
+
+    if (error) {
+      alert("Erro ao carregar equipamentos: " + error.message);
+      console.error(error);
+      return;
+    }
+
+    if (!equipamentos || equipamentos.length === 0) break;
+
+    equipamentos.forEach(equipamento => {
+      const lat = Number(equipamento.latitude);
+      const lng = Number(equipamento.longitude);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      const tipos = {
+        "Posto Religador": "RL",
+        "Posto Transformador": "TR",
+        "Posto Chave": "FC",
+        "Posto Chave Fusivel": "FU",
+        "Posto Chave Fusível": "FU"
+      };
+
+      const sigla = tipos[equipamento.tipo] || "EQ";
+
+      const marcador = L.circleMarker([lat, lng], {
+        radius: equipamento.id === dispositivoId ? 9 : 5,
+        color: equipamento.id === dispositivoId ? "#ffffff" : "#142f50",
+        weight: 2,
+        fillColor: equipamento.id === dispositivoId ? "#ff3333" : "#FFD43B",
+        fillOpacity: 1
+      });
+
+      const popup = document.createElement("div");
+
+      const titulo = document.createElement("strong");
+      titulo.textContent =
+        equipamento.numero_operativo ||
+        equipamento.numero_serie ||
+        equipamento.nome ||
+        "Equipamento";
+
+      const tipo = document.createElement("p");
+      tipo.textContent = sigla + " - " + (equipamento.tipo || "Equipamento");
+
+      const localizar = document.createElement("button");
+      localizar.textContent = "📍 LOCALIZAR";
+      localizar.onclick = () => {
+        mapa.setView([lat, lng], 19);
+        marcador.openPopup();
+      };
+
+      const navegar = document.createElement("button");
+      navegar.textContent = "🧭 NAVEGAR";
+      navegar.style.marginLeft = "6px";
+      navegar.onclick = () => {
+        window.open(
+          "https://www.google.com/maps/dir/?api=1&destination=" +
+          lat + "," + lng,
+          "_blank"
+        );
+      };
+
+      popup.append(titulo, tipo, localizar, navegar);
+      marcador.bindPopup(popup);
+      marcador.addTo(camadaEquipamentos);
+
+      limites.push([lat, lng]);
+
+      if (equipamento.id === dispositivoId) {
+        selecionado = marcador;
+      }
+    });
+
+    if (equipamentos.length < tamanhoLote) break;
+
+    inicio += tamanhoLote;
+  }
+
+  if (limites.length > 0) {
+    mapa.fitBounds(limites, {
+      padding: [30, 30],
+      maxZoom: 17
+    });
+  }
+
+  if (selecionado) {
+    selecionado.openPopup();
+  }
+
+  iniciarGPS();
+}
+
+let marcadorGPS = null;
+let circuloGPS = null;
+
+function iniciarGPS() {
+  if (!navigator.geolocation) return;
+
+  mapa.locate({
+    watch: true,
+    setView: false,
+    enableHighAccuracy: true
+  });
+
+  mapa.on("locationfound", evento => {
+    if (!marcadorGPS) {
+      marcadorGPS = L.circleMarker(evento.latlng, {
+        radius: 9,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#168bff",
+        fillOpacity: 1
+      }).addTo(mapa);
+
+      marcadorGPS.bindPopup("Sua localização atual");
+    } else {
+      marcadorGPS.setLatLng(evento.latlng);
+    }
+
+    if (!circuloGPS) {
+      circuloGPS = L.circle(evento.latlng, {
+        radius: evento.accuracy,
+        color: "#168bff",
+        fillOpacity: 0.08
+      }).addTo(mapa);
+    } else {
+      circuloGPS.setLatLng(evento.latlng);
+      circuloGPS.setRadius(evento.accuracy);
+    }
+  });
+
+  mapa.on("locationerror", () => {
+    console.log("Não foi possível obter sua localização GPS.");
+  });
+}
+
+carregarRede();
+
   </script>
 
 </body>
