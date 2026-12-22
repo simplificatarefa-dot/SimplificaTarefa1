@@ -1800,7 +1800,7 @@ botaoLocalizar.onclick = () => {
   }
 
   mapaRede.setView([lat, lng], 19);
-
+await mostrarAlimentadorDoDispositivo(dispositivo);
   if (window.marcadorDispositivoSelecionado) {
     mapaRede.removeLayer(window.marcadorDispositivoSelecionado);
   }
