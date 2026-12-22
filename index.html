@@ -1785,54 +1785,19 @@ botaoLocalizar.style.cssText =
   "padding:10px 14px;margin:5px;background:#168b55;color:white;border:0;border-radius:7px;";
 
 botaoLocalizar.onclick = async () => {
-  const lat = Number(dispositivo.latitude);
-  const lng = Number(dispositivo.longitude);
-
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    alert("Coordenadas inválidas.");
+botaoLocalizar.onclick = () => {
+  if (!dispositivo.alimentador_codigo) {
+    alert("Este equipamento não possui alimentador associado.");
     return;
   }
 
-  if (!mapaRede) {
-    alert("O mapa ainda não foi inicializado.");
-    return;
-  }
-
-  mapaRede.setView([lat, lng], 19);
-await mostrarAlimentadorDoDispositivo(dispositivo);
-  if (window.marcadorDispositivoSelecionado) {
-    mapaRede.removeLayer(window.marcadorDispositivoSelecionado);
-  }
-
-  const marcadorIcone = L.divIcon({
-    className: "",
-    html:
-      '<div style="background:#FFD43B;color:#142f50;' +
-      'border:3px solid #ffffff;border-radius:9px;' +
-      'padding:7px;font-weight:bold;font-size:16px;' +
-      'box-shadow:0 2px 8px #000;">' +
-      tipoInfo.sigla +
-      '</div>',
-    iconSize: [42, 38],
-    iconAnchor: [21, 19]
+  const parametros = new URLSearchParams({
+    mapa_id: dispositivo.mapa_id,
+    alimentador: dispositivo.alimentador_codigo,
+    dispositivo_id: dispositivo.id
   });
 
-  window.marcadorDispositivoSelecionado = L.marker(
-    [lat, lng],
-    { icon: marcadorIcone }
-  ).addTo(mapaRede);
-
-  window.marcadorDispositivoSelecionado.bindPopup(
-    "<strong>" +
-    (dispositivo.numero_operativo || dispositivo.numero_serie) +
-    "</strong><br>" +
-    tipoLimpo
-  ).openPopup();
-
-  document.getElementById("mapaRede").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  window.location.href = "mapa.html?" + parametros.toString();
 };
 
 const botaoNavegar = document.createElement("button");
