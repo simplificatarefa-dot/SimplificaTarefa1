@@ -724,7 +724,162 @@ async function carregarAlimentadoresNoMapa() {
   });
 }
 
-  
+  let camadaDispositivosAlimentador = null;
+
+async function mostrarAlimentadorDoDispositivo(dispositivo) {
+  if (!mapaRede) return;
+
+  const codigo = dispositivo.alimentador_codigo;
+
+  if (!codigo) {
+    alert("Este equipamento ainda não possui alimentador associado.");
+    return;
+  }
+
+  if (!camadaAlimentadores) {
+    camadaAlimentadores = L.layerGroup().addTo(mapaRede);
+  }
+
+  if (!camadaDispositivosAlimentador) {
+    camadaDispositivosAlimentador = L.layerGroup().addTo(mapaRede);
+  }
+
+  camadaAlimentadores.clearLayers();
+  camadaDispositivosAlimentador.clearLayers();
+
+  const { data: alimentador, error: erroAlimentador } =
+    await window.supabaseClient
+      .from("alimentadores_kmz")
+      .select("codigo, nome, coordenadas")
+      .eq("mapa_id", dispositivo.mapa_id)
+      .eq("codigo", codigo)
+      .limit(1)
+      .maybeSingle();
+
+  if (erroAlimentador || !alimentador) {
+    alert("Não foi possível carregar o alimentador.");
+    return;
+  }
+
+  const pontosMapa = [];
+
+  (alimentador.coordenadas || []).forEach(segmento => {
+    if (!Array.isArray(segmento) || segmento.length < 2) return;
+
+    const pontos = segmento.map(ponto => [
+      Number(ponto[1]),
+      Number(ponto[0])
+    ]);
+
+    pontos.forEach(ponto => pontosMapa.push(ponto));
+
+    L.polyline(pontos, {
+      color: "#ff3333",
+      weight: 5,
+      opacity: 0.9
+    })
+    .bindPopup("<strong>Alimentador: " + codigo + "</strong>")
+    .addTo(camadaAlimentadores);
+  });
+
+  const { data: equipamentos, error: erroEquipamentos } =
+    await window.supabaseClient
+      .from("dispositivos_kmz")
+      .select("id, numero_operativo, numero_serie, nome, tipo, latitude, longitude")
+      .eq("mapa_id", dispositivo.mapa_id)
+      .eq("alimentador_codigo", codigo);
+
+  if (erroEquipamentos) {
+    alert("Erro ao carregar equipamentos: " + erroEquipamentos.message);
+    return;
+  }
+
+  const tipos = {
+    "Posto Religador": { nome: "Religador", sigla: "RL" },
+    "Posto Transformador": { nome: "Transformador", sigla: "TR" },
+    "Posto Chave": { nome: "Chave Faca", sigla: "FC" },
+    "Posto Chave Fusivel": { nome: "Chave Fusível", sigla: "FU" },
+    "Posto Chave Fusível": { nome: "Chave Fusível", sigla: "FU" }
+  };
+
+  (equipamentos || []).forEach(equipamento => {
+    const lat = Number(equipamento.latitude);
+    const lng = Number(equipamento.longitude);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const tipo = tipos[equipamento.tipo] || {
+      nome: equipamento.tipo || "Equipamento",
+      sigla: "EQ"
+    };
+
+    const marcador = L.marker([lat, lng], {
+      icon: L.divIcon({
+        className: "",
+        html:
+          '<div style="background:#FFD43B;color:#142f50;' +
+          'border:2px solid white;border-radius:7px;' +
+          'padding:5px;font-weight:bold;font-size:12px;' +
+          'box-shadow:0 2px 6px #000;">' +
+          tipo.sigla +
+          '</div>',
+        iconSize: [36, 32],
+        iconAnchor: [18, 16]
+      })
+    });
+
+    const conteudo = document.createElement("div");
+
+    const titulo = document.createElement("strong");
+    titulo.textContent =
+      equipamento.numero_operativo ||
+      equipamento.numero_serie ||
+      equipamento.nome ||
+      "Equipamento";
+
+    const descricao = document.createElement("p");
+    descricao.textContent = tipo.nome;
+
+    const localizar = document.createElement("button");
+    localizar.textContent = "📍 LOCALIZAR";
+    localizar.style.margin = "4px";
+    localizar.onclick = () => {
+      mapaRede.setView([lat, lng], 19);
+      marcador.openPopup();
+    };
+
+    const navegar = document.createElement("button");
+    navegar.textContent = "🧭 NAVEGAR";
+    navegar.style.margin = "4px";
+    navegar.onclick = () => {
+      window.open(
+        "https://www.google.com/maps/dir/?api=1&destination=" +
+        lat + "," + lng,
+        "_blank"
+      );
+    };
+
+    conteudo.append(titulo, descricao, localizar, navegar);
+    marcador.bindPopup(conteudo);
+    marcador.addTo(camadaDispositivosAlimentador);
+
+    pontosMapa.push([lat, lng]);
+  });
+
+  if (pontosMapa.length > 0) {
+    mapaRede.fitBounds(pontosMapa, {
+      padding: [30, 30],
+      maxZoom: 17
+    });
+  }
+
+  console.log(
+    "Alimentador carregado:",
+    codigo,
+    "Equipamentos:",
+    equipamentos?.length || 0
+  );
+}
 function renderizar() {
  const termo = normalizar(pesquisa.value.trim());
 
