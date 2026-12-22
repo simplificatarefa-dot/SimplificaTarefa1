@@ -1711,7 +1711,7 @@ async function pesquisarDispositivo() {
   const { data: dispositivos, error } =
     await window.supabaseClient
       .from("dispositivos_kmz")
-      .select("id, mapa_id, nome, numero_serie, numero_operativo, tipo, latitude, longitude")
+      .select("id, mapa_id, nome, numero_serie, numero_operativo, tipo, latitude, longitude, alimentador_codigo")
       .in("mapa_id", idsMapas)
       .or(
         "numero_operativo.ilike.%" + termo +
