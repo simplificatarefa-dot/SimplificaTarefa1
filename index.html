@@ -1666,7 +1666,7 @@ async function carregarManuaisPDF() {
 }
   
 
-async function pesquisarDispositivo() {
+
   
 function salvarHistorico(dispositivo, cidade) {
   const chave = "historicoDispositivos";
@@ -1731,6 +1731,7 @@ function mostrarHistorico() {
   });
 }
 
+  async function pesquisarDispositivo() {
   const campo = document.getElementById("pesquisaDispositivo");
   const resultado = document.getElementById("resultadoDispositivo");
   const termo = campo.value.trim();
