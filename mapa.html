@@ -87,12 +87,29 @@
       }
     );
 
-    ruas.addTo(mapa);
+    
 
-    L.control.layers({
-      "Mapa normal": ruas,
-      "Satélite": satelite
-    }).addTo(mapa);
+const nomesRuas = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution: "&copy; Esri",
+    pane: "overlayPane"
+  }
+);
+
+ruas.addTo(mapa);
+
+nomesRuas.addTo(mapa);
+
+L.control.layers(
+  {
+    "Mapa normal": ruas,
+    "Satélite": satelite
+  },
+  {
+    "Nomes das ruas": nomesRuas
+  }
+).addTo(mapa);
 
     setTimeout(() => mapa.invalidateSize(), 300);
   
