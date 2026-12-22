@@ -1675,6 +1675,8 @@ function salvarHistorico(dispositivo, cidade) {
   const registro = {
     id: dispositivo.id,
     mapa_id: dispositivo.mapa_id,
+    latitude: dispositivo.latitude,
+longitude: dispositivo.longitude,
     numero: dispositivo.numero_operativo || dispositivo.numero_serie || dispositivo.nome || "Equipamento",
     tipo: dispositivo.tipo || "Não informado",
     alimentador: dispositivo.alimentador_codigo || "Não identificado",
