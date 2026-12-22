@@ -1664,6 +1664,70 @@ async function carregarManuaisPDF() {
   
 
 async function pesquisarDispositivo() {
+  
+function salvarHistorico(dispositivo, cidade) {
+  const chave = "historicoDispositivos";
+  let historico = JSON.parse(localStorage.getItem(chave) || "[]");
+
+  const registro = {
+    id: dispositivo.id,
+    numero: dispositivo.numero_operativo || dispositivo.numero_serie || dispositivo.nome || "Equipamento",
+    tipo: dispositivo.tipo || "Não informado",
+    alimentador: dispositivo.alimentador_codigo || "Não identificado",
+    cidade: cidade || "Não informada",
+    data: new Date().toLocaleString("pt-BR")
+  };
+
+  historico = historico.filter(item => item.id !== registro.id);
+  historico.unshift(registro);
+  historico = historico.slice(0, 10);
+
+  localStorage.setItem(chave, JSON.stringify(historico));
+  mostrarHistorico();
+}
+
+function mostrarHistorico() {
+  const area = document.getElementById("historicoDispositivos");
+  if (!area) return;
+
+  const historico = JSON.parse(
+    localStorage.getItem("historicoDispositivos") || "[]"
+  );
+
+  area.innerHTML = "";
+
+  if (historico.length === 0) {
+    area.textContent = "Nenhum dispositivo pesquisado.";
+    return;
+  }
+
+  historico.forEach(item => {
+    const linha = document.createElement("div");
+    linha.style.cssText = "background:#1b3b5e;color:white;padding:12px;margin:8px 0;border-radius:9px;";
+
+    const informacoes = document.createElement("div");
+    informacoes.textContent =
+      item.numero +
+      "\nTipo: " + item.tipo +
+      "\nAlimentador: " + item.alimentador +
+      "\n" + item.data;
+    informacoes.style.whiteSpace = "pre-line";
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "✖";
+    excluir.style.cssText = "float:right;background:#d93636;color:white;border:0;border-radius:5px;padding:6px 10px;";
+
+    excluir.onclick = () => {
+      const atualizado = historico.filter(registro => registro.id !== item.id);
+      localStorage.setItem("historicoDispositivos", JSON.stringify(atualizado));
+      mostrarHistorico();
+    };
+
+    linha.append(excluir, informacoes);
+    area.appendChild(linha);
+  });
+}
+
   const campo = document.getElementById("pesquisaDispositivo");
   const resultado = document.getElementById("resultadoDispositivo");
   const termo = campo.value.trim();
